@@ -1,0 +1,38 @@
+Ziro Licence 1.0
+
+Copyright 2026 Collins Fabian. All rights reserved, except those given here.
+
+"Ziro" is the zi program, the runtime and the standard library inside it, and
+its documentation. "You" are anyone who has a copy of it.
+
+1. Using it. You may use Ziro free of charge, for any purpose, also a
+   commercial one, on as many computers as you like.
+
+2. What you make with it. Programs you write in Ziro are yours. You may run,
+   sell, publish and license them as you like. This includes the parts of the
+   runtime and the standard library that zi puts into them, as long as they are
+   part of your program and are not offered as a language, compiler or library
+   of their own.
+
+3. Passing it on. You may give others complete, unchanged copies of Ziro, with
+   this licence, free of charge.
+
+4. Changing it. Only the copyright holder may change Ziro. You may not change
+   it, make another version from it, pass on a changed copy, or take the zi
+   program apart to get its source, except where the law allows this whatever a
+   licence says. You may read the parts of the standard library that zi shows
+   you, for example in an editor.
+
+5. Examples. The programs in the folder "examples" and the code shown in the
+   documentation are free of these limits: copy, change and use them as you
+   like.
+
+6. Packages. Packages for Ziro, such as web and mysql, have licences of their
+   own.
+
+7. No warranty. Ziro is provided as it is, without a warranty of any kind. As
+   far as the law allows, the copyright holder is not liable for any damage
+   that comes from using it or from not being able to use it.
+
+Your rights end if you break this licence. Later versions of Ziro may come with
+another licence; for the copy you have, this one stays.

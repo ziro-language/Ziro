@@ -1,0 +1,52 @@
+import Std.Http.{Request, Response};
+import Std.Json.{Json, JsonError};
+import Models.User;
+import Services.UserStore;
+import Http.{notFound, badRequest};
+
+// GET /users, GET /users/:id and POST /users.
+public class UserController {
+    var UserStore store;
+
+    public constructor(this.store);
+
+    /// GET /users: every user.
+    public fn index(Request req): Result<Response> {
+        Json list = Json::array();
+        foreach (this.store.all() as u) { list.push(u.toJson()); }
+        return Ok(Response::json(Json::object().set("users", list)));
+    }
+
+    /// GET /users/:id: one user, or 404.
+    public fn show(Request req): Result<Response> {
+        string text = req.param("id") ?? "";
+        match (Int::parse(text)) {
+            Ok(id) => {
+                User? found = this.store.find(id);
+                if (found == null) { return Ok(notFound("no user " + text)); }
+                return Ok(Response::json(found.toJson()));
+            },
+            Err(e) => { return Ok(badRequest("the id must be a number")); },
+        };
+    }
+
+    /// POST /users with {"name": "...", "email": "..."}: the user it would create (201), or 400 for a bad body.
+    public fn create(Request req): Result<Response> {
+        match (UserController::read(req)) {
+            Ok(fields) => {
+                User made = new User(this.store.nextId(), fields.name, fields.email);
+                return Ok(Response::json(made.toJson()).withStatus(201));
+            },
+            Err(e) => { return Ok(badRequest(e.message())); },
+        };
+    }
+
+    // The name and email of a request body.
+    static fn read(Request req): Result<User> {
+        Json body = try req.json();
+        string name = try (try body.get("name")).asString();
+        string email = try (try body.get("email")).asString();
+        if (name == "") { return Err(new JsonError(-1, "the name is empty")); }
+        return Ok(new User(0, name, email));
+    }
+}

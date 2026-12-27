@@ -1,0 +1,17 @@
+import Std.Http.{HttpServer, Request, Response, Router};
+import Controllers.UserController;
+import Services.UserStore;
+
+fn main(): Result<void> {
+    UserController users = new UserController(new UserStore());
+
+    Router router = new Router();
+    router.get("/", fn(Request req) => Ok(Response::text("Ziro example API: try GET /users")));
+    router.get("/users", users.index);
+    router.get("/users/:id", users.show);
+    router.post("/users", users.create);
+
+    Console::printLine("listening on http://127.0.0.1:8080");
+    try HttpServer::listen("127.0.0.1", 8080, router);
+    return Ok();
+}

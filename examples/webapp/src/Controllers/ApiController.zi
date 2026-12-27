@@ -1,0 +1,44 @@
+// The JSON side: GET /api/users, GET /api/users/:id, POST /api/users with {"name": ..., "email": ...}.
+import Std.Http.{Request, Response};
+import Std.Json.Json;
+import Models.{User, UserStore};
+
+public class ApiController {
+    var UserStore store;
+
+    public constructor(this.store);
+
+    public fn list(Request req): Result<Response> {
+        Json all = Json::array();
+        foreach (this.store.all() as u) { all.push(u.toJson()); }
+        return Ok(Response::json(all));
+    }
+
+    public fn show(Request req): Result<Response> {
+        User? found = this.store.find(idParam(req));
+        if (found == null) { return Ok(problem(404, "no such user")); }
+        return Ok(Response::json(found.toJson()));
+    }
+
+    public fn create(Request req): Result<Response> {
+        // A body that is not JSON, or lacks a field, is the client's mistake: 400 with the reason.
+        match (readUser(req)) {
+            Ok(fields) => {
+                User u = this.store.add(fields.get(0), fields.get(1));
+                return Ok(Response::json(u.toJson()).withStatus(201));
+            },
+            Err(e) => { return Ok(problem(400, e.message())); },
+        };
+    }
+}
+
+fileonly fn readUser(Request req): Result<List<string>> {
+    Json body = try req.json();
+    string name = try (try body.get("name")).asString();
+    string email = try (try body.get("email")).asString();
+    return Ok([name, email]);
+}
+
+fileonly fn problem(int status, string message): Response {
+    return Response::json(Json::object().set("error", Json::string(message))).withStatus(status);
+}

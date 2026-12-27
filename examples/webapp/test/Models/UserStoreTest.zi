@@ -1,0 +1,20 @@
+// Tests for the store, run with `zi test examples/webapp`.
+import Models.{User, UserStore};
+import Std.Test.{assert, assertEquals};
+
+@Test
+fn addGivesIncreasingIds(): void {
+    UserStore store = new UserStore();
+    User first = store.add("Ada", "ada@example.com");
+    User second = store.add("Linus", "linus@example.com");
+    assertEquals(first.id + 1, second.id);
+    assertEquals(2, store.all().length());
+}
+
+@Test
+fn findReturnsNullForUnknownIds(): void {
+    UserStore store = new UserStore();
+    User added = store.add("Grace", "grace@example.com");
+    assert(store.find(added.id) != null, "the added user is found");
+    assert(store.find(9999) == null, "an unknown id finds nothing");
+}

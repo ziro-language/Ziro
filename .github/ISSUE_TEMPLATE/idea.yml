@@ -1,0 +1,9 @@
+name: Something is missing or unclear
+description: A feature, a part of the library, or a page of the documentation
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you wanted to do, and what stood in the way
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+[package]
+name = "api"
+version = "0.1.0"
+entry = "src/main.zi"
+targets = ["linux-x86_64", "windows-x86_64"]

@@ -1,0 +1,10 @@
+import Std.Http.Html;
+
+// The page every view sits in. Values in an Html literal are escaped for where they land.
+fn layout(string title, Html body): Html {
+    return "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>${title} · Ziro web app</title>" +
+        "<style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}" +
+        "nav a{margin-right:1rem}input{display:block;margin:.3rem 0 .8rem}</style></head>\n" +
+        "<body><nav><a href=\"/\">Home</a><a href=\"/users\">Users</a><a href=\"/api/users\">API</a></nav>\n" +
+        "${body}\n</body></html>\n";
+}

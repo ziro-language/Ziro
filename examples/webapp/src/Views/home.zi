@@ -1,0 +1,6 @@
+import Std.Http.Html;
+
+fn homeView(): Html {
+    return "<h1>Ziro web app</h1>\n<p>Pages: <a href=\"/users\">the users</a>. API: <code>GET /api/users</code>, " +
+        "<code>GET /api/users/1</code>, <code>POST /api/users</code> with JSON.</p>";
+}

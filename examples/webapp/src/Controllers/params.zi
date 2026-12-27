@@ -1,0 +1,61 @@
+// Helpers the controllers share (they are in this folder, so the controllers see them without an import).
+import Std.Http.Request;
+import Std.Io.ByteBuffer;
+
+// The :id of the route as a number; 0 when it is not one, which no user has.
+fn idParam(Request req): int {
+    match (Int::parse(req.param("id") ?? "")) {
+        Ok(n) => { return n; },
+        Err(e) => { return 0; },
+    };
+}
+
+// A form body (name=Ada&email=a%40b.com) as its fields, + and %XX decoded.
+fn parseForm(string body): Map<string, string> {
+    Map<string, string> fields = new Map<string, string>();
+    var int start = 0;
+    var int i = 0;
+    while (i <= body.byteLength()) {
+        if (i == body.byteLength() || body.byteAt(i) == 38) {
+            string pair = body.byteSlice(start, i);
+            var int eq = 0;
+            while (eq < pair.byteLength() && pair.byteAt(eq) != 61) { eq++; }
+            if (pair.byteLength() > 0) {
+                var string value = "";
+                if (eq < pair.byteLength()) { value = pair.byteSlice(eq + 1, pair.byteLength()); }
+                fields.set(formDecode(pair.byteSlice(0, eq)), formDecode(value));
+            }
+            start = i + 1;
+        }
+        i++;
+    }
+    return fields;
+}
+
+fn formDecode(string s): string {
+    ByteBuffer out = new ByteBuffer();
+    var int i = 0;
+    while (i < s.byteLength()) {
+        int b = s.byteAt(i);
+        if (b == 43) {
+            out.push(32);
+        } else if (b == 37 && i + 2 < s.byteLength() && hexValue(s.byteAt(i + 1)) >= 0 && hexValue(s.byteAt(i + 2)) >= 0) {
+            out.push((hexValue(s.byteAt(i + 1)) * 16 + hexValue(s.byteAt(i + 2))) as uint8);
+            i += 2;
+        } else {
+            out.push(b as uint8);
+        }
+        i++;
+    }
+    match (out.toBytes().toString()) {
+        Ok(t) => { return t; },
+        Err(e) => { return s; },
+    };
+}
+
+fn hexValue(int b): int {
+    if (b >= 48 && b <= 57) { return b - 48; }
+    if (b >= 97 && b <= 102) { return b - 87; }
+    if (b >= 65 && b <= 70) { return b - 55; }
+    return -1;
+}

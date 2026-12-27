@@ -1,0 +1,10 @@
+import Std.Http.{Request, Response};
+import Views.{layout, homeView};
+
+public class HomeController {
+    public constructor() { }
+
+    public fn index(Request req): Result<Response> {
+        return Ok(Response::html(layout("Home", homeView())));
+    }
+}

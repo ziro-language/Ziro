@@ -1,0 +1,23 @@
+// Every route of the app, and the controller method that answers it.
+import Std.Http.{Request, Router};
+import Models.UserStore;
+import Controllers.{HomeController, UserController, ApiController};
+
+fn routes(UserStore store): Router {
+    HomeController home = new HomeController();
+    UserController users = new UserController(store);
+    ApiController api = new ApiController(store);
+    Router r = new Router();
+
+    // Pages
+    r.get("/", home.index);
+    r.get("/users", users.index);
+    r.get("/users/:id", users.show);
+    r.post("/users", users.create);
+
+    // JSON API
+    r.get("/api/users", api.list);
+    r.get("/api/users/:id", api.show);
+    r.post("/api/users", api.create);
+    return r;
+}
