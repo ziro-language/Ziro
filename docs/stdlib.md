@@ -160,6 +160,20 @@ fn main(): void {
 
 `spawn` starts a call as a task. A `Task<T>` has `wait()`, which returns a `Result`, and `cancel()`. `waitAtMost(5000)` waits five seconds at most and then stops the task. A task that is not kept (`spawn send(mail);`, or `group.spawn(send(mail));`) writes its error or panic to the log. `Channel<T>` (in `Std.Tasks`) passes values between tasks with `send`, `receive` and `close`.
 
+## Sessions
+
+In `Std.Http`. `sessions.load(req)` gives the visitor's session, and `sessions.save(session, response)` keeps the changes; without it they are lost.
+
+```zi
+Session session = try sessions.load(req);
+session.set("user", "7");                                    // a text
+session.setObject("cart", cart);                             // anything with a JSON form
+Cart cart = session.getObject<Cart>("cart") ?? new Cart();
+return sessions.save(session, Response::redirect("/"));
+```
+
+`getObject` gives `null` when there is nothing, or when an older version of the program kept something that no longer fits the class; the log then gets a warning. Keep little in a session: what changes elsewhere, such as a user's rights, belongs in the database.
+
 ## Logging
 
 In `Std.Log`.

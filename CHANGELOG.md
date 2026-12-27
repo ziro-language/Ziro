@@ -2,6 +2,22 @@
 
 What each version of Ziro brings, the newest first. Until 1.0 a new middle number (0.7 to 0.8) may change how existing code behaves: look under "Changed" before you update.
 
+## 0.11.0
+
+- **Sessions keep objects:** `session.setObject("cart", cart);` and `session.getObject<Cart>("cart")`, which is `null` when there is none, or when it was kept by an older version of the program and no longer fits. The log then gets a warning.
+- **`ByteBuffer` takes more, with fewer copies:** `pushInt`, `pushTextRange`, `pushBuffer`, `copyTo`, and `new ByteBuffer(500)` when the size is known.
+
+### Faster, in less memory
+
+Measured with a small web app and a MySQL database, on two cores.
+
+- **A server takes a small part of the memory it took:** 32 MB with 500 clients loading a page at once, where 0.10.0 took over 700 MB, and 9 MB with 50 clients on a plain route, where it took 46 MB. The variables of a function share their places on the stack, so a waiting task needs 4 KB. The collector no longer lets the program grow to three times what it holds, unless collecting would take much of its time. And requests that are done are no longer kept alive by the lists they waited in.
+- **Memory goes back to the system.** A program that has had nothing to do for a second collects and gives back what it does not need: that server is at 4 MB again soon after its clients leave. It used to stay at its largest until it ended.
+- **Pages and JSON are answered 1.5 to 1.9 times as fast,** and with 500 clients the slowest answers take a fifth of the time (90 ms in place of 509). Text and bytes are copied in blocks and fewer times, an answer leaves half the garbage, small maps look a key up without a table, and the route is found without making anything on the way.
+- **A request that has a database connection goes first** when both it and others can run, and so does an answer that is ready to be sent.
+- **A value sent to a `Channel` wakes one task,** the one that has waited longest. It used to wake all that waited, which took most of the time when hundreds did.
+- **`zi build` takes about a quarter less time** for a large project, and less memory.
+
 ## 0.10.0
 
 Update if you run a web server: an answer with 204 or 304 could spoil the next one on the same connection.
