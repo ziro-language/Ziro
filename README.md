@@ -1,6 +1,6 @@
 # Ziro
 
-Ziro is a statically typed language that compiles to native programs for Linux and Windows. It is made for web backends: servers, APIs and HTML pages.
+Ziro is a statically typed language that compiles to native programs for Linux and Windows. It is a general language, with servers, APIs and HTML pages built into its standard library.
 
 ```zi
 import Std.Http.{HttpServer, Request, Response, Router};
