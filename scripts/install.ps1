@@ -17,23 +17,52 @@ if ($env:ZI_BASE_URL) { $base = $env:ZI_BASE_URL }
 elseif ($env:ZI_VERSION) { $base = "https://github.com/$repo/releases/download/$($env:ZI_VERSION)" }
 else { $base = "https://github.com/$repo/releases/latest/download" }
 
+# Downloads a file and goes on where it stopped when the connection breaks. curl.exe, a part of Windows 10 and 11, shows
+# how far it is; without it, or when it cannot reach the address, PowerShell downloads without a word.
+function Get-ZiFile($url, $file, [switch]$small) {
+    # Other hosts than the console take what curl writes about its progress for errors.
+    if ($Host.Name -eq "ConsoleHost" -and (Get-Command curl.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+        $show = if ($small) { "--silent" } else { "--progress-bar" }
+        foreach ($try in 1..5) {
+            & curl.exe --fail --location $show --connect-timeout 20 --speed-limit 100 --speed-time 30 --continue-at - --output $file $url
+            if ($LASTEXITCODE -eq 0) { return }
+            if ($LASTEXITCODE -eq 22) { break }
+            # The server cannot go on in the middle of a file: from the start, then.
+            if ($LASTEXITCODE -eq 33) { Remove-Item $file -ErrorAction SilentlyContinue }
+            if ($try -lt 5) { Write-Host "The connection broke; trying again..."; Start-Sleep -Seconds 2 }
+        }
+        Remove-Item $file -ErrorAction SilentlyContinue
+    }
+    # Without -UseBasicParsing, Windows PowerShell stops and asks whether it may run what it downloads.
+    Invoke-WebRequest $url -OutFile $file -UseBasicParsing
+}
+
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("zi-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
-    Write-Host "Downloading zi from $base"
-    Invoke-WebRequest "$base/zi-windows-x64.exe" -OutFile (Join-Path $work "zi-windows-x64.exe")
-    Invoke-WebRequest "$base/SHA256SUMS" -OutFile (Join-Path $work "SHA256SUMS")
-
+    $target = Join-Path $dir "zi.exe"
+    Get-ZiFile "$base/SHA256SUMS" (Join-Path $work "SHA256SUMS") -small
     $line = Get-Content (Join-Path $work "SHA256SUMS") | Where-Object { $_ -match "zi-windows-x64\.exe$" } | Select-Object -First 1
     $expected = if ($line) { ($line -split "\s+")[0].ToLowerInvariant() } else { "" }
-    $actual = (Get-FileHash (Join-Path $work "zi-windows-x64.exe") -Algorithm SHA256).Hash.ToLowerInvariant()
-    if (-not $expected -or $expected -ne $actual) {
-        throw "the download does not match SHA256SUMS; nothing was installed."
-    }
 
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    Copy-Item (Join-Path $work "zi-windows-x64.exe") (Join-Path $dir "zi.exe") -Force
-    Write-Host ("Installed " + (& (Join-Path $dir "zi.exe") --version) + " to " + (Join-Path $dir "zi.exe"))
+    if ($expected -and (Test-Path $target) -and (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected) {
+        Write-Host ((& $target --version) + " is installed already, in $target")
+    }
+    else {
+        Write-Host "Downloading zi (about 9 MB) from $base"
+        $download = Join-Path $work "zi-windows-x64.exe"
+        Get-ZiFile "$base/zi-windows-x64.exe" $download
+        if (-not $expected -or $expected -ne (Get-FileHash $download -Algorithm SHA256).Hash.ToLowerInvariant()) {
+            throw "the download does not match SHA256SUMS; nothing was installed."
+        }
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        # Windows does not overwrite a program that runs, such as the language server of an open editor, but it renames it.
+        Remove-Item (Join-Path $dir "zi-old-*.exe") -ErrorAction SilentlyContinue
+        if (Test-Path $target) { Move-Item $target (Join-Path $dir ("zi-old-" + [guid]::NewGuid().ToString("N") + ".exe")) }
+        Copy-Item $download $target
+        Remove-Item (Join-Path $dir "zi-old-*.exe") -ErrorAction SilentlyContinue
+        Write-Host ("Installed " + (& $target --version) + " to $target")
+    }
 
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $parts = if ($userPath) { $userPath -split ";" } else { @() }

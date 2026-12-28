@@ -28,21 +28,43 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-echo "Downloading zi from $base"
-curl -fsSL "$base/zi-linux-x64" -o "$work/zi-linux-x64"
-curl -fsSL "$base/SHA256SUMS" -o "$work/SHA256SUMS"
+# Downloads a file and goes on where it stopped when the connection breaks.
+fetch() {
+    show="--silent --show-error"
+    if [ "$3" = large ] && [ -t 2 ]; then show="--progress-bar"; fi
+    try=1
+    while :; do
+        status=0
+        curl --fail --location $show --connect-timeout 20 --speed-limit 100 --speed-time 30 --continue-at - --output "$2" "$1" || status=$?
+        if [ "$status" = 0 ]; then return 0; fi
+        if [ "$status" = 22 ] || [ "$try" = 5 ]; then return 1; fi
+        # The server cannot go on in the middle of a file: from the start, then.
+        if [ "$status" = 33 ]; then rm -f "$2"; fi
+        echo "The connection broke; trying again..." >&2
+        try=$((try + 1))
+        sleep 2
+    done
+}
 
+fetch "$base/SHA256SUMS" "$work/SHA256SUMS" small
 expected="$(grep ' zi-linux-x64$' "$work/SHA256SUMS" | cut -d' ' -f1)"
-actual="$(sha256sum "$work/zi-linux-x64" | cut -d' ' -f1)"
-if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
-    echo "zi: the download does not match SHA256SUMS; nothing was installed." >&2
-    exit 1
-fi
 
-mkdir -p "$dir"
-cp "$work/zi-linux-x64" "$dir/zi"
-chmod 755 "$dir/zi"
-echo "Installed $("$dir/zi" --version) to $dir/zi"
+if [ -n "$expected" ] && [ -f "$dir/zi" ] && [ "$(sha256sum "$dir/zi" | cut -d' ' -f1)" = "$expected" ]; then
+    echo "$("$dir/zi" --version) is installed already, in $dir/zi"
+else
+    echo "Downloading zi (about 9 MB) from $base"
+    fetch "$base/zi-linux-x64" "$work/zi-linux-x64" large
+    if [ -z "$expected" ] || [ "$expected" != "$(sha256sum "$work/zi-linux-x64" | cut -d' ' -f1)" ]; then
+        echo "zi: the download does not match SHA256SUMS; nothing was installed." >&2
+        exit 1
+    fi
+    mkdir -p "$dir"
+    chmod 755 "$work/zi-linux-x64"
+    # A program that runs cannot be written over, but its name can be given to another file.
+    cp -p "$work/zi-linux-x64" "$dir/.zi-new"
+    mv -f "$dir/.zi-new" "$dir/zi"
+    echo "Installed $("$dir/zi" --version) to $dir/zi"
+fi
 
 case ":$PATH:" in
     *":$dir:"*) ;;
