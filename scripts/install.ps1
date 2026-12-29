@@ -68,8 +68,11 @@ try {
     $parts = if ($userPath) { $userPath -split ";" } else { @() }
     if ($parts -notcontains $dir) {
         [Environment]::SetEnvironmentVariable("Path", (($parts + $dir) | Where-Object { $_ }) -join ";", "User")
-        Write-Host "Added $dir to your PATH. Open a new terminal to use zi."
+        Write-Host "Added $dir to your PATH. Other terminals that are open now need to be opened again."
     }
+    # The PATH above is for new windows; this one keeps its own.
+    if (($env:Path -split ";") -notcontains $dir) { $env:Path = $env:Path.TrimEnd(";") + ";" + $dir }
+    Write-Host "Try it: zi --version"
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
