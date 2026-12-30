@@ -1,9 +1,8 @@
 // Error answers shared by the controllers: a JSON body {"error": "..."} with the status.
 import Std.Http.Response;
-import Std.Json.Json;
 
 public fn errorResponse(int status, string message): Response {
-    return Response::json(Json::object().set("error", Json::string(message))).withStatus(status);
+    return Response::json(["error": message]).withStatus(status);
 }
 
 public fn notFound(string message): Response { return errorResponse(404, message); }

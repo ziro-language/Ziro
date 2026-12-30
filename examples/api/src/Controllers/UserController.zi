@@ -1,20 +1,20 @@
-import Std.Http.{Request, Response};
-import Std.Json.{Json, JsonError};
+import Http.{badRequest, notFound};
 import Models.User;
 import Services.UserStore;
-import Http.{notFound, badRequest};
+import Std.Http.{Request, Response};
+import Std.Json.{Json, JsonError};
 
 // GET /users, GET /users/:id and POST /users.
 public class UserController {
-    var UserStore store;
+    UserStore store;
 
     public constructor(this.store);
 
     /// GET /users: every user.
     public fn index(Request req): Result<Response> {
-        Json list = Json::array();
+        List<Json> list = [];
         foreach (this.store.all() as u) { list.push(u.toJson()); }
-        return Ok(Response::json(Json::object().set("users", list)));
+        return Ok(Response::json(["users": list]));
     }
 
     /// GET /users/:id: one user, or 404.

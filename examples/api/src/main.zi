@@ -1,6 +1,6 @@
-import Std.Http.{HttpServer, Request, Response, Router};
 import Controllers.UserController;
 import Services.UserStore;
+import Std.Http.{HttpServer, Request, Response, Router};
 
 fn main(): Result<void> {
     UserController users = new UserController(new UserStore());
@@ -11,7 +11,7 @@ fn main(): Result<void> {
     router.get("/users/:id", users.show);
     router.post("/users", users.create);
 
-    Console::printLine("listening on http://127.0.0.1:8080");
-    try HttpServer::listen("127.0.0.1", 8080, router);
+    Console::printLine("listening on http://127.0.0.1:3123");
+    try HttpServer::listen("127.0.0.1", 3123, router);
     return Ok();
 }

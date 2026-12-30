@@ -1,7 +1,7 @@
 // Every route of the app, and the controller method that answers it.
-import Std.Http.{Request, Router};
+import Controllers.{ApiController, HomeController, UserController};
 import Models.UserStore;
-import Controllers.{HomeController, UserController, ApiController};
+import Std.Http.Router;
 
 fn routes(UserStore store): Router {
     HomeController home = new HomeController();

@@ -1,16 +1,16 @@
 import Models.User;
 
-// The users the example serves: a fixed list, never changed, so requests on any thread can read it without a lock.
+// The users the example serves: a list that never changes, so requests on any thread can read it at the same time.
 // examples/webapp has a store that adds users.
 public class UserStore {
-    List<User> users = [
+    FixedList<User> users = [
         new User(1, "Ada", "ada@example.com"),
         new User(2, "Linus", "linus@example.com")
     ];
 
     public constructor() { }
 
-    public fn all(): List<User> { return this.users; }
+    public fn all(): FixedList<User> { return this.users; }
 
     public fn find(int id): User? { return this.users.find(fn(User u) => u.id == id); }
 

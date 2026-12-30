@@ -22,6 +22,8 @@ requires = "0.1.0"
 | `version` | The project version. |
 | `entry` | The file that holds `main`. Optional: without it, a project whose code has a `main` is a program, and any other is a package. |
 | `targets` | Any of `linux-x86_64` and `windows-x86_64`. |
+| `pack` | Files and folders that `zi build` puts into the program, such as `["public", "migrations"]`. `Std.Io.Packed` reads them, and `app.files` and `Migrations::run` find them there. Names that begin with a dot, such as `.env`, stay out. Under `zi run` the files are read where they are. |
+| `console` | `false` builds a Windows program that opens no console window. What it prints goes nowhere then, so give it a log file. A package can ask for this, as `desktop` does; `true` in the project overrules it. `zi run` and `--debug` keep the console. |
 
 ## [compiler]
 

@@ -8,9 +8,6 @@ public class User {
     public constructor(this.id, this.name, this.email);
 
     public fn toJson(): Json {
-        return Json::object()
-            .set("id", Json::int(this.id))
-            .set("name", Json::string(this.name))
-            .set("email", Json::string(this.email));
+        return ["id": this.id, "name": this.name, "email": this.email];
     }
 }

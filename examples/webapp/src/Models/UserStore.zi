@@ -1,45 +1,22 @@
-import Std.Tasks.Channel;
+import Std.Tasks.Shared;
 
-// The users, in memory. Requests run as tasks that may be on different threads, so every use of the list holds the
-// store's gate: a channel with room for one value, taken by sending and given back by receiving.
+// The users, in memory. Requests run as tasks that may be on different threads, so the list is in a Shared: one task has it
+// at a time.
 public class UserStore {
-    var List<User> users = [];
-    var int nextId = 1;
-    var Channel<int> gate = new Channel<int>(1);
+    Shared<List<User>> users = new Shared<List<User>>([]);
 
     public constructor() { }
 
     public fn add(string name, string email): User {
-        this.enter();
-        User u = new User(this.nextId, name, email);
-        this.nextId++;
-        this.users.push(u);
-        this.leave();
-        return u;
+        return this.users.use(fn(List<User> users): User {
+            // Nobody is ever taken out, so the ids go up with the length.
+            User u = new User(users.length() + 1, name, email);
+            users.push(u);
+            return u;
+        });
     }
 
-    public fn all(): List<User> {
-        this.enter();
-        List<User> copy = this.users.slice(0, this.users.length());
-        this.leave();
-        return copy;
-    }
+    public fn all(): FixedList<User> { return this.users.use(fn(List<User> users) => users.fixed()); }
 
-    public fn find(int id): User? {
-        this.enter();
-        var User? found = null;
-        foreach (this.users as u) {
-            if (u.id == id) { found = u; }
-        }
-        this.leave();
-        return found;
-    }
-
-    fn enter(): void {
-        match (this.gate.send(1)) { Ok => { }, Err(e) => { }, };
-    }
-
-    fn leave(): void {
-        int? ignored = this.gate.receive();
-    }
+    public fn find(int id): User? { return this.users.use(fn(List<User> users) => users.find(fn(User u) => u.id == id)); }
 }

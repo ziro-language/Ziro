@@ -1,5 +1,5 @@
 import Std.Http.{Request, Response};
-import Views.{layout, homeView};
+import Views.{homeView, layout};
 
 public class HomeController {
     public constructor() { }

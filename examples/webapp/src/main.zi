@@ -1,9 +1,9 @@
 // A small web app: HTML pages for people and a JSON API for programs, over one in-memory store of users.
 //
-//   zi run examples/webapp            then open http://127.0.0.1:8080
+//   zi run examples/webapp            then open http://127.0.0.1:3123
 //   zi run examples/webapp -- 9000    another port
-import Std.Http.HttpServer;
 import Models.UserStore;
+import Std.Http.HttpServer;
 import Std.Process.Process;
 
 fn main(): Result<void> {
@@ -11,7 +11,7 @@ fn main(): Result<void> {
     store.add("Ada Lovelace", "ada@example.com");
     store.add("Alan Turing", "alan@example.com");
 
-    var int port = 8080;
+    var int port = 3123;
     string[] args = Process::args();
     if (args.length() > 0) { port = try Int::parse(args[0]); }
 

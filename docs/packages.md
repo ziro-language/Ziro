@@ -25,6 +25,7 @@ Import its types under its name, with a capital for each part of it: `import Htt
 | `zi install` | Fetches what `zi.toml` lists into `vendor/`. |
 | `zi update [name]` | Moves to the newest versions with the same first number. |
 | `zi remove <name>` | Removes a package and what only it needed. |
+| `zi why <name>` | Says why the project has a package: `zi.toml` lists it, or another package needs it. Also what it may do and what for, and which files import it. |
 
 Commit `zi.toml` and `zi.sum`. Do not commit `vendor/`: `zi install` makes it again, and it holds a `.gitignore` that leaves it out.
 

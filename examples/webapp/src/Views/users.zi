@@ -1,7 +1,7 @@
-import Std.Http.Html;
 import Models.User;
+import Std.Http.Html;
 
-fn usersView(List<User> users): Html {
+fn usersView(FixedList<User> users): Html {
     List<Html> items = [];
     foreach (users as u) {
         items.push("<li><a href=\"/users/${u.id}\">${u.name}</a></li>");

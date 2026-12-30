@@ -1,17 +1,17 @@
 // The JSON side: GET /api/users, GET /api/users/:id, POST /api/users with {"name": ..., "email": ...}.
+import Models.{User, UserStore};
 import Std.Http.{Request, Response};
 import Std.Json.Json;
-import Models.{User, UserStore};
 
 public class ApiController {
-    var UserStore store;
+    UserStore store;
 
     public constructor(this.store);
 
     public fn list(Request req): Result<Response> {
-        Json all = Json::array();
+        List<Json> all = [];
         foreach (this.store.all() as u) { all.push(u.toJson()); }
-        return Ok(Response::json(all));
+        return Ok(Response::json(Json::from(all)));
     }
 
     public fn show(Request req): Result<Response> {
@@ -40,5 +40,5 @@ fileonly fn readUser(Request req): Result<List<string>> {
 }
 
 fileonly fn problem(int status, string message): Response {
-    return Response::json(Json::object().set("error", Json::string(message))).withStatus(status);
+    return Response::json(["error": message]).withStatus(status);
 }

@@ -18,6 +18,8 @@ The script downloads the latest release, checks it against `SHA256SUMS`, and ins
 
 Set `ZI_VERSION` (for example `v0.1.0`) to install a specific release, and `ZI_INSTALL_DIR` to choose the folder.
 
+Later, `zi upgrade` brings the newest version.
+
 Check that it works:
 
 ```
@@ -69,24 +71,35 @@ zi run greet.zi -- one two
 
 ## A project
 
-A folder with a `zi.toml` is a project. Put your code in `src/`:
+`zi new hello` asks what you want to make and starts it in a folder of that name:
+
+```
+zi new hello --program
+cd hello
+zi run
+```
+
+With `--web` it is a web app with pages, with `--api` one that answers with JSON, with `--desktop` a program with a window, and with `--package` code for other projects.
+
+A folder with a `zi.toml` is a project. The code is in `src/` and the tests, which `zi test` runs, in `test/`:
 
 ```
 hello/
   zi.toml
   src/
     main.zi
+    greet.zi
+  test/
+    greetTest.zi
 ```
 
 ```toml
 [package]
 name = "hello"
 version = "0.1.0"
-entry = "src/main.zi"
-targets = ["linux-x86_64", "windows-x86_64"]
 ```
 
-Check it with `zi check hello`, and build it with `zi build hello`. See [zi.toml](zi-toml.md) for every field.
+In the folder, `zi check` reports problems and `zi build` makes the program. See [zi.toml](zi-toml.md) for every field.
 
 ## Next
 

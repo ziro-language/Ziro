@@ -6,7 +6,7 @@ HTML pages and a JSON API over one in-memory store of users, laid out in folders
 webapp/
   zi.toml                     the module's root is src/
   src/
-    main.zi                   starts the server (port from the first argument, else 8080)
+    main.zi                   starts the server (port from the first argument, else 3123)
     routes.zi                 every route and the controller method that answers it
     Models/
       User.zi                 a user, and its JSON form
@@ -36,12 +36,12 @@ zi run examples/webapp
 zi run examples/webapp -- 9000
 ```
 
-Then open http://127.0.0.1:8080, or call the API:
+Then open http://127.0.0.1:3123, or call the API:
 
 ```
-curl http://127.0.0.1:8080/api/users
-curl -X POST -H "Content-Type: application/json" -d '{"name":"Linus","email":"linus@example.com"}' http://127.0.0.1:8080/api/users
-curl -X POST -d "name=Grace+Hopper&email=grace%40example.com" http://127.0.0.1:8080/users
+curl http://127.0.0.1:3123/api/users
+curl -X POST -H "Content-Type: application/json" -d '{"name":"Linus","email":"linus@example.com"}' http://127.0.0.1:3123/api/users
+curl -X POST -d "name=Grace+Hopper&email=grace%40example.com" http://127.0.0.1:3123/users
 ```
 
 A bad JSON body gets `400` with `{"error": "..."}`; an unknown user gets `404`.

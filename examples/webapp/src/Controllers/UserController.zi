@@ -1,10 +1,10 @@
 // The HTML side: the list of users, one user, and the form that adds one (a redirect to the new user's page).
-import Std.Http.{Request, Response};
 import Models.{User, UserStore};
-import Views.{layout, usersView, userView};
+import Std.Http.{Request, Response};
+import Views.{layout, userView, usersView};
 
 public class UserController {
-    var UserStore store;
+    UserStore store;
 
     public constructor(this.store);
 
@@ -26,6 +26,6 @@ public class UserController {
             return Ok(Response::text("name and email are required").withStatus(400));
         }
         User u = this.store.add(name, email);
-        return Ok(Response::text("").withStatus(303).withHeader("Location", "/users/" + u.id.toString()));
+        return Response::redirect("/users/" + u.id.toString());
     }
 }
