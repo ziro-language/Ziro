@@ -49,7 +49,7 @@ try {
         Write-Host ((& $target --version) + " is installed already, in $target")
     }
     else {
-        Write-Host "Downloading zi (about 9 MB) from $base"
+        Write-Host "Downloading zi (about 12 MB) from $base"
         $download = Join-Path $work "zi-windows-x64.exe"
         Get-ZiFile "$base/zi-windows-x64.exe" $download
         if (-not $expected -or $expected -ne (Get-FileHash $download -Algorithm SHA256).Hash.ToLowerInvariant()) {

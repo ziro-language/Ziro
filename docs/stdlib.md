@@ -18,7 +18,7 @@ Everything else is imported from its area:
 | `Std.Crypto` | `SecureRandom`, `Password`, `AesGcm`, `Sha256`, `Hmac` and more |
 | `Std.Math` | `Math`, `Random`, `Uuid` |
 | `Std.Log` | `Log`, `LogLevel` |
-| `Std.Time` | `Clock`, `DateTime`, `Date` and time zones |
+| `Std.Time` | `Clock`, `DateTime`, `Date` and time zones. Named zones such as `Europe/Berlin` come from the system on Linux and are carried by the program on Windows |
 | `Std.Reflect` | `Type`, `Value`, `ValueKind`, `FieldInfo`, `FieldError`, `Labeled`, `Callable` |
 | `Std.Runtime` | `Os`, `Mem`, `Atomic`, `Threads`, `Gc`: the layer under the library, for library writers |
 
@@ -187,7 +187,7 @@ Between the cells may stand a comma, `;`, a tab or `|`: the reader takes what th
 | `get(i)`, `set(i, v)` | Read and write one item. |
 | `push(v)`, `pop()` | Add or remove at the end. |
 | `unshift(v)`, `shift()` | Add or remove at the start. |
-| `slice(start, end)` | A new list with part of the items. |
+| `slice(start, end)` | A new list with the items from `start` up to, but not including, `end`. Without `end` it goes to the end of the list. |
 | `reverse()`, `clear()` | Change the list in place. |
 | `map(f)`, `filter(f)`, `reduce(initial, f)` | Build a new list or value. |
 | `forEach(f)`, `any(f)`, `all(f)`, `find(f)` | Walk the items. |
@@ -372,6 +372,71 @@ asking for USD
 | `c.set(key, value)`, `c.remove(key)`, `c.clear()` | Puts one in, takes one out, takes all out. |
 
 After a change, `remove` what was made from it: `users.remove(id)`. A value that was just being made then goes to those who wait and is not kept. What a cache holds must not change, as for all that tasks share: `Cache<string, FixedList<int>>`, not `List<int>`.
+
+## HTTP server
+
+In `Std.Http`. The package `web` has more: middleware, checked input, folders of files.
+
+```zi
+import Std.Http.{HttpServer, Request, Response, Router};
+
+fn main(): Result<void> {
+    Router router = new Router();
+    router.get("/hello/:name", fn(Request req) => Ok(Response::text("Hello, ${req.param("name") ?? ""}")));
+    try HttpServer::listen("127.0.0.1", 3123, router);
+    Console::printLine("The server has stopped.");
+    return Ok();
+}
+```
+
+### How a server ends
+
+At the first Ctrl+C the server takes no more requests. Those under way get 10 seconds to finish, WebSockets are closed with the code 1001, and then `listen` returns: put behind it what has to be done at the end, such as `db.close()`. SIGTERM, which systemd, Docker and `kill` send, does the same, and so does closing the window. A second Ctrl+C ends the program at once.
+
+`stop = 30` under `[http]` in `zi.toml` gives requests 30 seconds; the variable `HTTP_STOP` or `HttpLimits.stopMillis` does it too. Docker and systemd end a program by force after a time of their own, 10 and 90 seconds. Whatever the program does after its servers have stopped may take 10 seconds. Under `zi run --watch` Ctrl+C ends the program at once.
+
+### Uploads
+
+```zi
+UploadedFile? photo = req.file("photo");
+if (photo == null) { return Ok(Response::status(422)); }
+try photo.save("photos/${id}.jpg");
+```
+
+A small file is in memory. From 1 MB on it goes to a temporary file while it arrives, so its size does not matter to the program. What was not saved is deleted once the request is answered.
+
+| Method | What it gives |
+|---|---|
+| `file.save(path)` | Puts it there. A large one is moved, which takes no time on the same disk. |
+| `file.size()` | Its size in bytes. |
+| `file.start(12)` | Its first bytes, to see what kind of file it really is. |
+| `file.content()` | All of it as `Bytes`. |
+| `file.fileName`, `file.contentType` | What the browser says. Do not trust either: choose the name on your disk yourself. |
+
+A form with files may have 50 MB. `upload = "2 GB"` under `[http]` in `zi.toml` allows more, and every other body may have 10 MB (`HttpLimits.maxBodyBytes`). A larger request gets a 413, and the log says which setting refused it. When a form is over 1 MB, `req.body()` is empty, since its files went to the disk.
+
+### Downloads
+
+```zi
+return Response::file(req, "invoices/${invoice.id}.pdf", download: "invoice.pdf");
+```
+
+`Response::file` sends a file from the disk piece by piece. The browser can ask for a part of it, so a download that broke off goes on where it was and a video can be wound forward. It also asks whether its copy is still good. Without `download` the browser shows the file. The path must come from the program, never from what a visitor sent.
+
+`response.forRange(req)` does the same for an answer that is in memory; give it an `ETag` header when the content can change.
+
+### HTTPS
+
+```zi
+TlsConfig tls = TlsConfig::server(try TlsIdentity::fromFiles("shop/fullchain.pem", "shop/privkey.pem"))
+    .withIdentity(try TlsIdentity::fromFiles("blog/fullchain.pem", "blog/privkey.pem"));
+try HttpServer::listenTls("0.0.0.0", 443, router, tls);
+```
+
+- **Several domains:** the server shows the certificate that is for the name the visitor asks for, and the first one when none is. The names come from the certificates.
+- **Renewal:** when certbot writes new files, connections from then on use them, a few seconds later at most. When the new files do not work, the server keeps the old certificate and writes a warning to the log.
+- **Certificates for clients:** `tls.withClientCertificates(try TrustStore::fromPem(text))` lets in only clients that show a certificate which one of these roots issued. With `required: false` the others come in as well, and `req.clientCertificate()` is `null` for them. For calls to such a server, `HttpClient::withTls((try TlsConfig::client()).withIdentity(own))` shows yours.
+- Visitors who come back go on from their last connection, which saves most of the work. Nothing has to be set for that, and servers that ask for certificates do not do it.
 
 ## Sessions
 

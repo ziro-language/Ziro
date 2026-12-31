@@ -52,7 +52,7 @@ expected="$(grep ' zi-linux-x64$' "$work/SHA256SUMS" | cut -d' ' -f1)"
 if [ -n "$expected" ] && [ -f "$dir/zi" ] && [ "$(sha256sum "$dir/zi" | cut -d' ' -f1)" = "$expected" ]; then
     echo "$("$dir/zi" --version) is installed already, in $dir/zi"
 else
-    echo "Downloading zi (about 9 MB) from $base"
+    echo "Downloading zi (about 12 MB) from $base"
     fetch "$base/zi-linux-x64" "$work/zi-linux-x64" large
     if [ -z "$expected" ] || [ "$expected" != "$(sha256sum "$work/zi-linux-x64" | cut -d' ' -f1)" ]; then
         echo "zi: the download does not match SHA256SUMS; nothing was installed." >&2

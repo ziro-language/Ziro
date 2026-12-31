@@ -23,6 +23,8 @@ total = 12
 
 The number types are `int` (64-bit), `int8`, `int16`, `int32`, `uint`, `uint8`, `uint16`, `uint32`, `float` and `float32`. The others are `bool`, `char` and `string`. Arithmetic that overflows stops the program with a message, and so does a conversion that loses data.
 
+A number goes by itself into a type that holds every value of its own: an `int8` into an `int`, a whole number into a `decimal`. Any other conversion is written down: `count as float`, `x as int`.
+
 Names of one type can share a declaration, variables as well as fields. Each has a value of its own:
 
 ```zi

@@ -2,6 +2,29 @@
 
 What each version of Ziro brings, the newest first. Until 1.0 a new middle number (0.7 to 0.8) may change how existing code behaves: look under "Changed" before you update.
 
+## 0.13.0
+
+**Changed, look before you update:** an uploaded file has a method where it had a field: `try file.content()` in place of `file.content`, since a large one is read from the disk. `file.save(path)` and `req.file("photo")` are as they were.
+
+- **Servers end well.** At the first Ctrl+C, at SIGTERM (systemd, Docker, `kill`) and when the window closes, a server takes no more requests, gives those under way 10 seconds, says goodbye to its WebSockets, and `listen` returns: what stands behind it, such as closing the database, runs. The second Ctrl+C ends the program at once. `stop` under `[http]` in `zi.toml` changes the 10 seconds.
+- **Uploads of any size:** files in a form go to a temporary file from 1 MB on, while they arrive, and what is not saved is gone after the request. A form may have 50 MB, or what `upload = "2 GB"` under `[http]` says. A request that is refused for its size is in the log, with the setting to change.
+- **`Response::file(req, path)`** sends a file from the disk, whatever its size. A download that broke off goes on where it was, a video can be wound forward, and a browser that has the file already is told so. With `download: "invoice.pdf"` it is saved under that name. `response.forRange(req)` does the same for content in memory, and `ContentType::of("logo.png")` names the kind of a file.
+- **Several certificates on one server:** `TlsConfig::server(shop).withIdentity(blog)` uses the one that is for the name the visitor asks for.
+- **Renewed certificates are taken while the server runs:** `TlsIdentity::fromFiles` notices when certbot has written new files.
+- **Faster reconnects over TLS 1.3:** who comes back goes on from the last connection, without certificates and signatures. `HttpClient` and the database clients do so too.
+- **HTTPS takes a fraction of the work:** the arithmetic of RSA, P-256, P-384 and X25519, and SHA-256 and SHA-512, are written in assembly now, with the newer instructions of a processor where it has them. A signature with an RSA key of 2048 bits takes 1 ms instead of 19, one with P-256 under 0.1 ms instead of 4.5. That goes for servers, `HttpClient`, database connections with TLS and `Sha256` in your own code. `bench/tls` compares servers over HTTPS with Go, Node.js and nginx.
+- **Large answers over HTTPS go out twice as fast:** the data is encrypted in the place it is sent from. It was copied seven times before.
+- **Certificates for clients:** `tls.withClientCertificates(roots)` lets in only who has a certificate from you, and `req.clientCertificate()` says who it is. A client shows its own with `TlsConfig::client()` and `withIdentity`.
+- **`zi run` and `Process::run`** leave Ctrl+C to the program they run, so a server under `zi run` ends well too.
+- **A page hears at once that its WebSocket has ended.** It waited until the server's handler was done.
+- **The id of a request** has 12 characters in place of 8.
+- **The page of `zi run --trace` shows a request as soon as it is done.** It asked every 0.7 seconds; now one connection stays open and `zi` sends what is new.
+- **`zi upgrade`** says what is wrong with a version that does not exist or is not one, and how to come back from one that has no `zi upgrade` yet.
+- **Named time zones on Windows:** `TimeZone::named("Europe/Berlin")` works there now, with the same rules as on Linux. A program that uses it carries the tz database (2026f), which makes it about 130 KB larger.
+- **An `int` becomes a `decimal` by itself**, wherever a value goes: `decimal total = count;`, arguments, results, lists. It was only so in calculations. `n as decimal` works too.
+- **`slice` of lists and `Bytes`** goes to the end when the second position is left out, as that of strings does.
+- **`int a;`** says that the variable needs a value, and which one would suit the type.
+
 ## 0.12.0
 
 **Changed, look before you update:** what a visitor, a file or a database sends can no longer cause a panic in these places. They give a `Result` now, so add a `try`:

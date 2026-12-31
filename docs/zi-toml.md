@@ -61,6 +61,8 @@ What `Std.Log` writes and where. The environment variable, when it is set (or wr
 | Key | Variable | Meaning |
 |---|---|---|
 | `timeout` | `HTTP_TIMEOUT` | How many seconds a request may take, 30 by default; 0 is no limit. A route can have its own. |
+| `stop` | `HTTP_STOP` | How many seconds requests get to finish when the server is asked to end, 10 by default. |
+| `upload` | `HTTP_UPLOAD` | How large a form with files may be, such as `"2 GB"`; 50 MB by default. |
 | `memory` | `HTTP_MEMORY` | How much memory a request may hold, such as `"64 MB"` or `"2 GB"`; no limit by default. A plain number is in megabytes. A route can have its own. |
 
 ## [permissions]
