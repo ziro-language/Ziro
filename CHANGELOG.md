@@ -2,6 +2,23 @@
 
 What each version of Ziro brings, the newest first. Until 1.0 a new middle number (0.7 to 0.8) may change how existing code behaves: look under "Changed" before you update.
 
+## 0.14.0
+
+- **`null` in lists, maps and results:** `List<int?>`, `List<string?>`, `Map<string, int?>`, `Result<int?>`, and the same with several types, `List<int|string>` and `Result<int|string>`. A `null` is an element like the others, `list.withoutNulls()` leaves them out, and `map.has(key)` tells a `null` that is there from a missing key. JSON reads and writes them, `==` compares two `int|string`, a `Task` can give an `int?`, and a `Cache<int, string?>` remembers what was not found (`cache.has(key)`). Sorting a list with `null` in it, a `null` as a key, and a `Channel` or an `Iterator` of them are errors that say why.
+- **`"${n ?? "none"}"` works when `n` is a number,** and so does `"${ok ? 5 : "five"}"`: inside `${ }` of a text or a page the two sides may be of different types, since each becomes text. Everywhere else, and in SQL, they still need one type.
+- **A panic names the place first,** then the function: `#0  src/Shop/Pick.zi:6:29  Pick<int>.first()`. Generic code has its types with it. `zi run` and `zi test` give the path from the folder you started them in, also `../src/main.zi`, so a click in the editor's terminal opens it. The log, `panicked.trace()` and the `calls` of the JSON log look the same way.
+- **Friendlier tips** under the compiler's messages, all in one voice.
+- **A panic shows the calls inside packages too,** such as `vendor/web/src/App.zi:101:120`. They were left out. Up to 35 steps are shown, it was ten, and the line after them says how many more there are.
+- **Unknown names:** "Unknown name 'total' in this scope.", "Unknown function 'counts'.", "Unknown type 'Mathh'.". A tip says when the name belongs to a block that has ended, and a misspelled field or method of the class gets its "Did you mean 'this.size'?".
+- **`Map<string, int> m = [];`** says that `[:]` is the empty map, and `n.toFloat()`, `text.toInt()` and the like say how it is done here: `n as float`, `Int::parse(text)`.
+- **No false "out of memory" any more.** `File::readText`, `readAll`, `Console::readLine` and folder listings stopped a program at 16 MB, and `readBytes` at 1 GB. They read what there is now, as long as the computer has memory for it. When the system refuses more memory, a program first uses up and collects what it has itself before it gives up.
+- **Other tasks go on while `Console::readLine()` waits.** They stood still until someone pressed Enter. When several tasks read, each line goes to one of them, the first to who asked first.
+- **Lines of standard input got lost** when two tasks read them on two threads.
+- **Many more tasks on Windows:** a waiting task sets aside 96 KB there in place of 256, and gets more when it needs it.
+- **Faster:** `String::join`, `replace`, `lines`, `toLower` and `toUpper`, long lines of a file (a line of 64 MB took 10 seconds), and starting a program with very many arguments. Counting words with `split`, `toLower` and a map takes half the time it did, as do all maps with texts for keys; `CsvReader.read<T>()` and unpacking gzip take about 60% of it, `CsvReader.next()` and packing gzip less too, and packed text is 3% smaller.
+- **A function with thousands of variables** says "stack overflow" in a task when they do not fit. The program crashed.
+- **More arguments than Linux passes to a program** are an `Err` of `Process::start`, and -1 from `Process::run`.
+
 ## 0.13.0
 
 **Changed, look before you update:** an uploaded file has a method where it had a field: `try file.content()` in place of `file.content`, since a large one is read from the disk. `file.save(path)` and `req.file("photo")` are as they were.

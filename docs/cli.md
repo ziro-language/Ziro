@@ -266,7 +266,7 @@ hello.zi(3,17): error ZI4002: Cannot convert 'string' to 'int'.
   3 |     int count = input;
     |                 ^^^^^
 
-  To read a number from text: Int::parse(input). It gives a Result, since the text may not be a number.
+  Read the number out of the text: Int::parse(input). You get a Result, because not every text is a number.
 
 For more: zi why ZI4002
 ```
@@ -291,7 +291,7 @@ Editors show the message and the tip.
 When a name does not exist and another is spelled almost like it, the message names that one:
 
 ```
-hello.zi(3,27): error ZI4001: The name 'cuont' does not exist here. Did you mean 'count'?
+hello.zi(3,27): error ZI4001: Unknown name 'cuont' in this scope. Did you mean 'count'?
 ```
 
 It also knows what other languages call some things (`add` for `push`, `boolean` for `bool`). When nothing is close, or two names are equally close, it says nothing.
@@ -304,11 +304,11 @@ panic: division by zero
   4 |     return sum / numbers.length();
     |                ^
 
-  0  average  main.zi:4:16
-  1  main     main.zi:8:27
+  #0  main.zi:4:16  average()
+  #1  main.zi:8:27  main()
 ```
 
-The line of code is there with `zi run`, `zi test` and `zi build --debug`. A program from `zi build` without `--debug` holds none of your code, so it shows the message and the calls. In a terminal the important parts are red; set `NO_COLOR` to turn that off.
+The line of code is there with `zi run`, `zi test` and `zi build --debug`. A program from `zi build` without `--debug` holds none of your code, so it shows the message and the calls. With `zi run` and `zi test` the paths start in the folder you are in, so the terminal of an editor can open them with a click; a program from `zi build` has the paths inside the project. In a terminal the important parts are red; set `NO_COLOR` to turn that off.
 
 ## Exit codes
 

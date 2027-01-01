@@ -367,6 +367,7 @@ asking for USD
 | Member | Meaning |
 |---|---|
 | `new Cache<K, V>(seconds: 60, most: 10000)` | Keeps each value for 60 seconds and at most 10,000 of them. When there is no more room, those go that were used longest ago. |
+| `c.has(key)` | Whether there is a value that is not too old. A `Cache<int, string?>` also remembers a `null`, such as for a user who does not exist, and `has` tells it from nothing. |
 | `c.load(key, fn() => ...)` | The value, and when there is none, what the function gives, which is kept. When many tasks ask at once, the function runs once and the others wait for it. An `Err` goes to all of them and is not kept. |
 | `c.get(key)` | The value, or `null`. |
 | `c.set(key, value)`, `c.remove(key)`, `c.clear()` | Puts one in, takes one out, takes all out. |

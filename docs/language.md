@@ -184,7 +184,7 @@ medium
 large
 ```
 
-Both sides have the same type, or one converts to the other, as in `on ? 1 : 2.5`. With `null` on one side the result has a `?`. For a value in place of `null`, `??` is shorter, and for more than a few choices `match` is easier to read.
+Both sides have the same type, or one converts to the other, as in `on ? 1 : 2.5`. With `null` on one side the result has a `?`. Inside `${ }` of a text or a page they may be of any two types, since each becomes text: `"${ok ? 5 : "five"}"`, `"${age ?? "unknown"}"`. For a value in place of `null`, `??` is shorter, and for more than a few choices `match` is easier to read.
 
 ### match
 
@@ -513,6 +513,31 @@ no Other
 
 Behind `&&` stand further conditions, which can use the name already, or give another one. The name is for the body only, not for the `else`, and `value := header(name)` works as well. For a value that cannot be `null` it is an error, since there is nothing to ask.
 
+Lists, maps and results can have values that may be `null`, too. A `null` in a list is an element like the others:
+
+```zi
+fn main(): void {
+    List<int?> scores = [90, null, 75];                        // the second one was not there
+    foreach (scores as score) Console::printLine("${score ?? 0}");
+    Console::printLine("${scores.length()} ${scores.withoutNulls().length()}");
+
+    Map<string, int?> ages = ["Ada": 36, "Ben": null];
+    Console::printLine("${ages.has("Ben")} ${ages.has("Cleo")}");
+    if (int age = ages["Ada"]) Console::printLine("Ada is ${age}");
+}
+```
+
+```text
+90
+0
+75
+3 2
+true false
+Ada is 36
+```
+
+`ages["Ben"]` and `ages["Cleo"]` are both `null`; `has` tells them apart. `withoutNulls()` turns a `List<int?>` into a `List<int>`, which can be sorted: `sort` does not take a list with `null` in it, since `null` has no place in an order. `Result<int?>` is for a function that can fail, and can also find nothing: `Ok(null)`. In the same way there are `List<int|string>` and `Result<int|string>`. A `null` cannot be the key of a map, and nothing that may be `null` goes through a `Channel`, whose `receive()` says with `null` that it is closed.
+
 ## Errors
 
 A function that can fail returns `Result<T, E>`; `Result<T>` alone is `Result<T, Error>`, which takes any error. `Ok(value)` is success and `Err(error)` is failure. `try` unwraps a success, and passes a failure up to the caller. A `Result` with a certain error goes where one with any error is wanted: a `Result<int, ParseError>` can be returned as a `Result<int>`.
@@ -578,7 +603,7 @@ Whether a function gives an `Err` or panics depends on who can cause the problem
 
 The standard library follows this rule, and so should yours.
 
-A panic is a mistake in the program, such as a position outside a list, a division by zero or a number that no longer fits. It ends the program with exit code 101 and says what was wrong and where: the line of code, then the calls that led there, each with its function and `file:line:column`.
+A panic is a mistake in the program, such as a position outside a list, a division by zero or a number that no longer fits. It ends the program with exit code 101 and says what was wrong and where: the line of code, then the calls that led there, each with its `file:line:column` and its function.
 
 ```zi
 fn average(int[] numbers): int {
@@ -598,11 +623,13 @@ panic: division by zero
   4 |     return sum / numbers.length();
     |                ^
 
-  0  average  main.zi:4:16
-  1  main     main.zi:8:27
+  #0  main.zi:4:16  average()
+  #1  main.zi:8:27  main()
 ```
 
-Only the program's own calls are listed, not those inside the library or packages, and at most ten.
+Number 0 is where it broke, and each line below it called the one above. Generic code has its types with it, such as `first<string>()` or `Box<int>.get()`. Calls inside packages are listed too, such as `vendor/web/src/Router.zi:88:12`, those inside the library are not. The first 35 are shown, and how many more there are.
+
+`zi run` and `zi test` give each file's path from the folder you started them in, so the terminal of an editor can open it with a click. The dots lead to the project's folder, the one with `zi.toml`, and what follows is the same wherever you are: `src/main.zi:4:16` there, `../../src/main.zi:4:16` from `src/Shop/`. A program made by `zi build` may run anywhere: it has the paths inside the project.
 
 The line of code is shown by `zi run`, `zi test` and a program built with `--debug`, since those programs hold the lines. An optimised program from `zi build` holds none of your code, and its panics show the message and the calls. A panic in a task ends that task alone. Whoever waits for it gets an `Err` with a `Panicked`, whose `detail` is the message, whose `places` are the places as `file:line:column`, and whose `trace()` is the text above. A panic that ends a request or a task nothing waits for is logged with its calls.
 
