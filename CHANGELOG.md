@@ -2,6 +2,10 @@
 
 What each version of Ziro brings, the newest first. Until 1.0 a new middle number (0.7 to 0.8) may change how existing code behaves: look under "Changed" before you update.
 
+## 0.14.1
+
+- **Fixed:** building a program could end with "panic: the range ... is out of bounds" when a label such as `@Length(3, 20)` of the package `web` stood further down in its file than the file that declares the attribute is long. 0.14.0 brought this to the attributes of packages; those of a program had it before.
+
 ## 0.14.0
 
 - **`null` in lists, maps and results:** `List<int?>`, `List<string?>`, `Map<string, int?>`, `Result<int?>`, and the same with several types, `List<int|string>` and `Result<int|string>`. A `null` is an element like the others, `list.withoutNulls()` leaves them out, and `map.has(key)` tells a `null` that is there from a missing key. JSON reads and writes them, `==` compares two `int|string`, a `Task` can give an `int?`, and a `Cache<int, string?>` remembers what was not found (`cache.has(key)`). Sorting a list with `null` in it, a `null` as a key, and a `Channel` or an `Iterator` of them are errors that say why.
