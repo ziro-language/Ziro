@@ -2,6 +2,11 @@
 
 What each version of Ziro brings, the newest first. Until 1.0 a new middle number (0.7 to 0.8) may change how existing code behaves: look under "Changed" before you update.
 
+## 0.14.2
+
+- **Fixed:** a package that reads a line or a key with `Console::readLine` or `Console::read` was said to use the network, since 0.14.0. It needs no permission for that.
+- **Fixed:** `zi remove oauth` and `zi update oauth` said that there is no such package when it calls itself `OAuth`, as the one that `zi add oauth` brings does.
+
 ## 0.14.1
 
 - **Fixed:** building a program could end with "panic: the range ... is out of bounds" when a label such as `@Length(3, 20)` of the package `web` stood further down in its file than the file that declares the attribute is long. 0.14.0 brought this to the attributes of packages; those of a program had it before.
